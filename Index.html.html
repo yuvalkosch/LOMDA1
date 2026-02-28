@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>לומדת אק"ג | שנה ב׳</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;900&family=Courier+Prime:wght@400;700&display=swap');
+
+  :root {
+    --bg: #0a0f1e;
+    --surface: #111827;
+    --surface2: #1a2332;
+    --border: #1e3a5f;
+    --accent: #00d4ff;
+    --accent2: #ff6b6b;
+    --accent3: #00ff9f;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --warning: #f59e0b;
+    --success: #10b981;
+    --error: #ef4444;
+    --grid: rgba(0, 212, 255, 0.06);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'Heebo', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ECG background animation */
+  body::before {
+    content:'';
+    position:fixed; top:0; left:0; right:0; bottom:0;
+    background:
+      repeating-linear-gradient(0deg, transparent, transparent 19px, var(--grid) 19px, var(--grid) 20px),
+      repeating-linear-gradient(90deg, transparent, transparent 19px, var(--grid) 19px, var(--grid) 20px),
+      repeating-linear-gradient(0deg, transparent, transparent 99px, rgba(0,212,255,0.03) 99px, rgba(0,212,255,0.03) 100px),
+      repeating-linear-gradient(90deg, transparent, transparent 99px, rgba(0,212,255,0.03) 99px, rgba(0,212,255,0.03) 100px);
+    pointer-events:none; z-index:0;
+  }
+
+  /* ============ LAYOUT ============ */
+  .app { position:relative; z-index:1; }
+
+  /* ============ TOP NAV ============ */
+  .topbar {
+    position:sticky; top:0; z-index:100;
+    background:rgba(10,15,30,0.95);
+    backdrop-filter:blur(20px);
+    border-bottom:1px solid var(--border);
+    padding:0 2rem;
+    display:flex; align-items:center; justify-content:space-between;
+    height:64px;
+  }
+  .logo {
+    font-size:1.1rem; font-weight:700;
+    color:var(--accent);
+    letter-spacing:0.05em;
+    display:flex; align-items:center; gap:0.5rem;
+  }
+  .logo-ecg { color:var(--accent2); }
+  .progress-bar {
+    flex:1; max-width:320px; margin:0 2rem;
+    height:4px; background:var(--surface2); border-radius:2px; overflow:hidden;
+  }
+  .progress-fill {
+    height:100%; background:linear-gradient(90deg, var(--accent), var(--accent3));
+    border-radius:2px; transition:width 0.5s ease;
+  }
+  .module-label { font-size:0.8rem; color:var(--muted); }
+
+  /* ============ MODULE NAV SIDEBAR ============ */
+  .layout { display:grid; grid-template-columns:240px 1fr; min-height:calc(100vh - 64px); }
+  .sidebar {
+    background:var(--surface);
+    border-left:1px solid var(--border);
+    padding:1.5rem 0;
+    position:sticky; top:64px; height:calc(100vh - 64px); overflow-y:auto;
+  }
+  .sidebar-title { font-size:0.7rem; font-weight:700; color:var(--muted); letter-spacing:0.1em; padding:0 1.5rem 1rem; text-transform:uppercase; }
+  .module-btn {
+    width:100%; padding:0.75rem 1.5rem;
+    display:flex; align-items:center; gap:0.75rem;
+    background:none; border:none; cursor:pointer;
+    color:var(--muted); font-family:inherit; font-size:0.85rem;
+    transition:all 0.2s; text-align:right;
+  }
+  .module-btn:hover { background:var(--surface2); color:var(--text); }
+  .module-btn.active { background:rgba(0,212,255,0.08); color:var(--accent); border-right:3px solid var(--accent); }
+  .module-btn.completed { color:var(--success); }
+  .module-icon { width:28px; height:28px; border-radius:50%; background:var(--surface2); display:flex; align-items:center; justify-content:center; font-size:0.75rem; flex-shrink:0; }
+  .module-btn.active .module-icon { background:var(--accent); color:var(--bg); }
+  .module-btn.completed .module-icon { background:var(--success); color:var(--bg); }
+
+  /* ============ CONTENT ============ */
+  .content { padding:2.5rem; max-width:900px; }
+
+  .screen { display:none; animation:fadeIn 0.4s ease; }
+  .screen.active { display:block; }
+
+  @keyframes fadeIn { from{opacity:0; transform:translateY(12px)} to{opacity:1; transform:translateY(0)} }
+
+  /* ============ SLIDE CARDS ============ */
+  .slide-header {
+    margin-bottom:2rem;
+  }
+  .slide-tag {
+    display:inline-block; padding:0.25rem 0.75rem;
+    background:rgba(0,212,255,0.1); color:var(--accent);
+    border:1px solid rgba(0,212,255,0.3); border-radius:20px;
+    font-size:0.72rem; font-weight:700; letter-spacing:0.08em;
+    text-transform:uppercase; margin-bottom:0.75rem;
+  }
+  .slide-title { font-size:2rem; font-weight:900; line-height:1.2; }
+  .slide-subtitle { color:var(--muted); margin-top:0.5rem; font-size:1rem; }
+
+  .card {
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:1.5rem;
+    margin-bottom:1.25rem;
+  }
+  .card h3 { font-size:1rem; font-weight:700; margin-bottom:0.75rem; color:var(--accent); }
+  .card p { line-height:1.7; color:var(--text); }
+
+  .info-grid {
+    display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-bottom:1.5rem;
+  }
+  .info-box {
+    background:var(--surface); border:1px solid var(--border); border-radius:10px;
+    padding:1.25rem; text-align:center;
+  }
+  .info-box .num { font-size:2.2rem; font-weight:900; color:var(--accent); font-family:'Courier Prime', monospace; }
+  .info-box .label { font-size:0.78rem; color:var(--muted); margin-top:0.25rem; }
+
+  /* ============ ECG DIAGRAM - SVG GENERATED ============ */
+  .ecg-display {
+    background:#0d1520; border:1px solid var(--border); border-radius:12px;
+    padding:1.5rem; margin:1.5rem 0; position:relative;
+    overflow:hidden;
+  }
+  .ecg-display svg { width:100%; height:auto; display:block; }
+  .ecg-label { font-size:0.75rem; color:var(--muted); margin-top:0.75rem; text-align:center; }
+
+  /* ============ INTERVALS TABLE ============ */
+  table { width:100%; border-collapse:collapse; }
+  th { background:rgba(0,212,255,0.08); color:var(--accent); font-size:0.82rem; text-align:right; padding:0.6rem 1rem; border-bottom:2px solid var(--border); }
+  td { padding:0.6rem 1rem; border-bottom:1px solid var(--border); font-size:0.87rem; }
+  tr:hover td { background:var(--surface2); }
+  .tag-normal { color:var(--success); font-weight:700; font-family:'Courier Prime',monospace; }
+  .tag-warning { color:var(--warning); font-weight:700; }
+  .tag-danger { color:var(--error); font-weight:700; }
+
+  /* ============ AXIS WHEEL ============ */
+  .axis-container { display:flex; flex-direction:column; align-items:center; gap:1.5rem; margin:1.5rem 0; }
+  .axis-wheel-wrap { position:relative; width:280px; height:280px; }
+  #axisWheel { width:100%; height:100%; }
+  .axis-readout {
+    text-align:center; font-family:'Courier Prime', monospace;
+    font-size:1.5rem; color:var(--accent); font-weight:700;
+  }
+  .axis-table { width:100%; }
+
+  /* ============ QUIZ ============ */
+  .quiz-question {
+    background:var(--surface); border:1px solid var(--border); border-radius:12px;
+    padding:1.5rem; margin-bottom:1.5rem;
+  }
+  .quiz-question .q-num { font-size:0.7rem; color:var(--muted); font-weight:700; letter-spacing:0.1em; text-transform:uppercase; margin-bottom:0.5rem; }
+  .quiz-question .q-text { font-size:1rem; font-weight:600; margin-bottom:1.25rem; line-height:1.5; }
+  .options { display:flex; flex-direction:column; gap:0.5rem; }
+  .option {
+    background:var(--surface2); border:1px solid var(--border);
+    border-radius:8px; padding:0.75rem 1rem;
+    cursor:pointer; font-family:inherit; font-size:0.88rem;
+    color:var(--text); text-align:right; transition:all 0.2s;
+    display:flex; align-items:center; gap:0.75rem;
+  }
+  .option:hover:not([disabled]) { border-color:var(--accent); background:rgba(0,212,255,0.06); }
+  .option.correct { border-color:var(--success) !important; background:rgba(16,185,129,0.1) !important; color:var(--success); }
+  .option.wrong { border-color:var(--error) !important; background:rgba(239,68,68,0.1) !important; color:var(--error); }
+  .option .opt-mark { width:22px; height:22px; border-radius:50%; background:var(--border); display:flex; align-items:center; justify-content:center; font-size:0.7rem; flex-shrink:0; }
+  .option.correct .opt-mark { background:var(--success); color:#fff; }
+  .option.wrong .opt-mark { background:var(--error); color:#fff; }
+  .feedback {
+    margin-top:0.75rem; padding:0.75rem 1rem; border-radius:8px;
+    font-size:0.85rem; display:none; line-height:1.6;
+  }
+  .feedback.show { display:block; }
+  .feedback.correct { background:rgba(16,185,129,0.1); border:1px solid var(--success); color:var(--success); }
+  .feedback.wrong { background:rgba(239,68,68,0.1); border:1px solid var(--error); color:var(--error); }
+
+  /* ============ AV BLOCK IDENTIFIER ============ */
+  .avblock-tool {
+    background:var(--surface); border:1px solid var(--border); border-radius:12px;
+    padding:1.5rem;
+  }
+  .avblock-strip {
+    background:#0d1520; border-radius:8px; padding:1rem; margin:1rem 0;
+    font-family:'Courier Prime', monospace; overflow:hidden;
+  }
+  .strip-svg { width:100%; }
+  .avblock-options { display:flex; flex-wrap:wrap; gap:0.5rem; margin-top:1rem; }
+  .av-btn {
+    padding:0.5rem 1rem; border:1px solid var(--border); border-radius:8px;
+    background:var(--surface2); color:var(--text); cursor:pointer;
+    font-family:inherit; font-size:0.85rem; transition:all 0.2s;
+  }
+  .av-btn:hover { border-color:var(--accent); }
+  .av-btn.selected-correct { border-color:var(--success); background:rgba(16,185,129,0.1); color:var(--success); }
+  .av-btn.selected-wrong { border-color:var(--error); background:rgba(239,68,68,0.1); color:var(--error); }
+  #avResultBox { margin-top:1rem; padding:1rem; border-radius:8px; display:none; font-size:0.88rem; line-height:1.6; }
+
+  /* ============ RATE CALCULATOR ============ */
+  .rate-calc {
+    background:var(--surface); border:1px solid var(--border); border-radius:12px;
+    padding:1.5rem;
+  }
+  .rate-input-row { display:flex; align-items:center; gap:1rem; margin:1rem 0; }
+  .rate-input-row label { font-size:0.85rem; color:var(--muted); min-width:180px; }
+  input[type=range] { flex:1; accent-color:var(--accent); }
+  .rate-output {
+    text-align:center; font-family:'Courier Prime',monospace;
+    font-size:3rem; font-weight:700; color:var(--accent);
+    padding:1rem; margin:1rem 0;
+  }
+  .rate-interpret { text-align:center; font-size:0.9rem; }
+
+  /* ============ BUTTON ============ */
+  .btn {
+    padding:0.7rem 1.75rem; border-radius:8px; font-family:inherit; font-size:0.9rem; font-weight:700;
+    cursor:pointer; transition:all 0.2s; border:none;
+  }
+  .btn-primary { background:var(--accent); color:var(--bg); }
+  .btn-primary:hover { opacity:0.85; transform:translateY(-1px); }
+  .btn-outline { background:transparent; color:var(--accent); border:1px solid var(--accent); }
+  .btn-outline:hover { background:rgba(0,212,255,0.1); }
+  .btn-group { display:flex; gap:0.75rem; margin-top:1.5rem; flex-wrap:wrap; }
+
+  /* ============ SCORE SCREEN ============ */
+  .score-big { font-size:5rem; font-weight:900; font-family:'Courier Prime',monospace; color:var(--accent3); text-align:center; }
+  .score-label { text-align:center; color:var(--muted); margin-top:0.5rem; font-size:1rem; }
+  .score-breakdown { margin-top:2rem; }
+  .score-bar-row { display:flex; align-items:center; gap:1rem; margin-bottom:0.75rem; font-size:0.85rem; }
+  .score-bar-label { min-width:160px; text-align:right; }
+  .score-bar-track { flex:1; height:8px; background:var(--surface2); border-radius:4px; overflow:hidden; }
+  .score-bar-fill { height:100%; background:var(--accent3); border-radius:4px; transition:width 1.2s ease; }
+  .score-pct { min-width:40px; text-align:left; font-family:'Courier Prime',monospace; color:var(--accent3); }
+
+  /* ============ STORYLINE EXPORT NOTE ============ */
+  .export-note {
+    background:rgba(245,158,11,0.08); border:1px solid rgba(245,158,11,0.3);
+    border-radius:10px; padding:1.25rem; margin-top:2rem; font-size:0.83rem; line-height:1.7;
+    color:var(--warning);
+  }
+  .export-note strong { display:block; margin-bottom:0.5rem; }
+
+  /* Responsive */
+  @media(max-width:768px) {
+    .layout { grid-template-columns:1fr; }
+    .sidebar { position:static; height:auto; overflow:visible; display:flex; flex-wrap:wrap; padding:0.5rem; border-left:none; border-bottom:1px solid var(--border); }
+    .module-btn { width:auto; flex:1; min-width:120px; padding:0.5rem 0.75rem; font-size:0.75rem; }
+    .info-grid { grid-template-columns:1fr 1fr; }
+    .slide-title { font-size:1.4rem; }
+  }
+
+  .divider { border:none; border-top:1px solid var(--border); margin:1.5rem 0; }
+
+  .badge { display:inline-block; padding:0.2rem 0.6rem; border-radius:4px; font-size:0.72rem; font-weight:700; font-family:'Courier Prime',monospace; }
+  .badge-cyan { background:rgba(0,212,255,0.1); color:var(--accent); border:1px solid rgba(0,212,255,0.3); }
+  .badge-red { background:rgba(255,107,107,0.1); color:var(--accent2); border:1px solid rgba(255,107,107,0.3); }
+  .badge-green { background:rgba(0,255,159,0.1); color:var(--accent3); border:1px solid rgba(0,255,159,0.3); }
+
+  .callout {
+    border-right:3px solid var(--accent); padding:0.75rem 1rem; margin:1rem 0;
+    background:rgba(0,212,255,0.04); border-radius:0 8px 8px 0; font-size:0.88rem; line-height:1.6;
+  }
+  .callout.warning { border-color:var(--warning); background:rgba(245,158,11,0.04); color:var(--warning); }
+  .callout.success { border-color:var(--success); background:rgba(16,185,129,0.04); }
+
+  .step-list { counter-reset:step; list-style:none; }
+  .step-list li { counter-increment:step; padding:0.75rem 0 0.75rem 0; display:flex; gap:1rem; align-items:flex-start; border-bottom:1px solid var(--border); }
+  .step-list li::before {
+    content:counter(step); min-width:28px; height:28px; border-radius:50%;
+    background:var(--accent); color:var(--bg); display:flex; align-items:center; justify-content:center;
+    font-size:0.78rem; font-weight:900; flex-shrink:0; margin-top:0.1rem;
+  }
+  .step-list li:last-child { border-bottom:none; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="logo">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+        <polyline points="2,12 5,12 7,5 9,19 11,10 13,14 15,12 22,12" stroke="#00d4ff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      לומדת <span class="logo-ecg">אק"ג</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="topProgress" style="width:0%"></div></div>
+    <div class="module-label" id="moduleLabel">מודול 1 מתוך 5</div>
+  </div>
+
+  <div class="layout">
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <div class="sidebar-title">מפת הלמידה</div>
+      <button class="module-btn active" onclick="goTo(0)" id="nav0">
+        <div class="module-icon">1</div>יסודות החיבור
+      </button>
+      <button class="module-btn" onclick="goTo(1)" id="nav1">
+        <div class="module-icon">2</div>נייר האק"ג
+      </button>
+      <button class="module-btn" onclick="goTo(2)" id="nav2">
+        <div class="module-icon">3</div>ציר חשמלי
+      </button>
+      <button class="module-btn" onclick="goTo(3)" id="nav3">
+        <div class="module-icon">4</div>חסמי AV
+      </button>
+      <button class="module-btn" onclick="goTo(4)" id="nav4">
+        <div class="module-icon">5</div>בחינת ידע
+      </button>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="content">
+
+      <!-- ======= MODULE 0: CONNECTIONS ======= -->
+      <div class="screen active" id="screen0">
+        <div class="slide-header">
+          <div class="slide-tag">מודול 1</div>
+          <div class="slide-title">חיבורי האק"ג</div>
+          <div class="slide-subtitle">12 לידים, 10 אלקטרודות – כל ליד כמצלמה</div>
+        </div>
+
+        <div class="info-grid">
+          <div class="info-box">
+            <div class="num">10</div>
+            <div class="label">אלקטרודות</div>
+          </div>
+          <div class="info-box">
+            <div class="num">12</div>
+            <div class="label">לידים (Leads)</div>
+          </div>
+          <div class="info-box">
+            <div class="num">6</div>
+            <div class="label">לידי גפיים</div>
+          </div>
+          <div class="info-box">
+            <div class="num">6</div>
+            <div class="label">לידי חזה</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>🔌 חיבורי גפיים ביפולריים</h3>
+          <p>4 אלקטרודות גפיים (RA, LA, RL, LL) יוצרות שלושה לידים ביפולריים המייצגים את <em>משולש איינטהובן</em>:</p>
+          <br>
+          <table>
+            <thead><tr><th>ליד</th><th>חישוב</th><th>כיוון</th></tr></thead>
+            <tbody>
+              <tr><td><span class="tag-normal">Lead I</span></td><td>LA − RA</td><td>0°</td></tr>
+              <tr><td><span class="tag-normal">Lead II</span></td><td>LL − RA</td><td>+60°</td></tr>
+              <tr><td><span class="tag-normal">Lead III</span></td><td>LL − LA</td><td>+120°</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h3>⚡ לידים אוניפולריים (אוגמנטטיביים)</h3>
+          <table>
+            <thead><tr><th>ליד</th><th>כיוון</th><th>תפקיד</th></tr></thead>
+            <tbody>
+              <tr><td><span class="tag-warning">aVR</span></td><td>−150°</td><td>ימין עליון</td></tr>
+              <tr><td><span class="tag-normal">aVL</span></td><td>−30°</td><td>שמאל עליון</td></tr>
+              <tr><td><span class="tag-normal">aVF</span></td><td>+90°</td><td>תחתון</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h3>💡 לידי חזה (V1–V6)</h3>
+          <p>6 אלקטרודות חזה — V1 בצד ימין של הסטרנום, V6 בקו אמצע אקסילרי — מייצגות את מישור הרוחב ומאפשרות הסתכלות על הלב "מלמטה".</p>
+        </div>
+
+        <div class="callout">
+          <strong>כלל האצבע:</strong> כל ליד כמצלמה — גל חיובי = עירור לכיוון הליד; גל שלילי = עירור מנגד.
+        </div>
+
+        <!-- Interactive: ECG placement quiz -->
+        <div class="quiz-question" style="margin-top:2rem;">
+          <div class="q-num">שאלת בדיקה</div>
+          <div class="q-text">איזה ליד מחשב את הפרש הפוטנציאל בין הזרוע השמאלית (LA) לרגל שמאל (LL)?</div>
+          <div class="options">
+            <button class="option" onclick="checkOpt(this,'wrong','Lead I = LA−RA, לא LA−LL')">
+              <div class="opt-mark">א</div>Lead I
+            </button>
+            <button class="option" onclick="checkOpt(this,'wrong','Lead II = LL−RA')">
+              <div class="opt-mark">ב</div>Lead II
+            </button>
+            <button class="option" onclick="checkOpt(this,'correct','נכון! Lead III = LL − LA, מייצג את הצלע השמאלית-תחתונה של משולש איינטהובן.')">
+              <div class="opt-mark">ג</div>Lead III
+            </button>
+            <button class="option" onclick="checkOpt(this,'wrong','aVF הוא ליד אוניפולרי, לא ביפולרי ישיר של LA−LL')">
+              <div class="opt-mark">ד</div>aVF
+            </button>
+          </div>
+          <div class="feedback" id="fb0"></div>
+        </div>
+
+        <div class="btn-group">
+          <button class="btn btn-primary" onclick="goTo(1)">המודול הבא ←</button>
+        </div>
+      </div>
+
+      <!-- ======= MODULE 1: ECG PAPER ======= -->
+      <div class="screen" id="screen1">
+        <div class="slide-header">
+          <div class="slide-tag">מודול 2</div>
+          <div class="slide-title">נייר האק"ג ואינטרוואלים</div>
+          <div class="slide-subtitle">כיצד לקרוא זמן ומתח מהרישום</div>
+        </div>
+
+        <!-- Interactive ECG paper diagram -->
+        <div class="ecg-display">
+          <svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg">
+            <!-- Grid lines small -->
+            <defs>
+              <pattern id="smallGrid" width="20" height="20" patternUnits="userSpaceOnUse">
+                <path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(0,212,255,0.12)" stroke-width="0.5"/>
+              </pattern>
+              <pattern id="bigGrid" width="100" height="100" patternUnits="userSpaceOnUse">
+                <rect width="100" height="100" fill="url(#smallGrid)"/>
+                <path d="M 100 0 L 0 0 0 100" fill="none" stroke="rgba(0,212,255,0.3)" stroke-width="1"/>
+              </pattern>
+            </defs>
+            <rect width="640" height="220" fill="#0a1520"/>
+            <rect width="600" height="200" x="20" y="10" fill="url(#bigGrid)"/>
+
+            <!-- Calibration pulse -->
+            <polyline points="20,110 20,110 30,110 30,60 70,60 70,110 80,110" stroke="#00d4ff" stroke-width="2" fill="none"/>
+
+            <!-- Sample PQRST complex -->
+            <!-- P wave -->
+            <path d="M 100,110 Q 115,90 130,110" stroke="#00ff9f" stroke-width="2.5" fill="none"/>
+            <!-- PR segment -->
+            <line x1="130" y1="110" x2="155" y2="110" stroke="#00ff9f" stroke-width="2.5"/>
+            <!-- Q -->
+            <line x1="155" y1="110" x2="165" y2="120" stroke="#00ff9f" stroke-width="2.5"/>
+            <!-- R up -->
+            <line x1="165" y1="120" x2="175" y2="30" stroke="#00ff9f" stroke-width="2.5"/>
+            <!-- S down up -->
+            <line x1="175" y1="30" x2="188" y2="125" stroke="#00ff9f" stroke-width="2.5"/>
+            <line x1="188" y1="125" x2="200" y2="110" stroke="#00ff9f" stroke-width="2.5"/>
+            <!-- ST segment -->
+            <line x1="200" y1="110" x2="230" y2="110" stroke="#00ff9f" stroke-width="2.5"/>
+            <!-- T wave -->
+            <path d="M 230,110 Q 255,70 280,110" stroke="#00ff9f" stroke-width="2.5" fill="none"/>
+            <!-- baseline -->
+            <line x1="280" y1="110" x2="380" y2="110" stroke="#00ff9f" stroke-width="2.5" stroke-dasharray="4,3"/>
+
+            <!-- Second complex simplified -->
+            <path d="M 280,110 Q 295,93 310,110" stroke="#00ff9f" stroke-width="2.5" fill="none"/>
+            <line x1="310" y1="110" x2="330" y2="110" stroke="#00ff9f" stroke-width="2.5"/>
+            <line x1="330" y1="110" x2="338" y2="120" stroke="#00ff9f" stroke-width="2.5"/>
+            <line x1="338" y1="120" x2="348" y2="30" stroke="#00ff9f" stroke-width="2.5"/>
+            <line x1="348" y1="30" x2="361" y2="125" stroke="#00ff9f" stroke-width="2.5"/>
+            <line x1="361" y1="125" x2="373" y2="110" stroke="#00ff9f" stroke-width="2.5"/>
+            <line x1="373" y1="110" x2="400" y2="110" stroke="#00ff9f" stroke-width="2.5"/>
+            <path d="M 400,110 Q 423,73 446,110" stroke="#00ff9f" stroke-width="2.5" fill="none"/>
+            <line x1="446" y1="110" x2="540" y2="110" stroke="#00ff9f" stroke-width="2.5" stroke-dasharray="4,3"/>
+
+            <!-- Annotations -->
+            <text x="113" y="84" fill="#f59e0b" font-size="11" font-family="monospace">P</text>
+            <text x="172" y="26" fill="#f59e0b" font-size="11" font-family="monospace">R</text>
+            <text x="255" y="66" fill="#f59e0b" font-size="11" font-family="monospace">T</text>
+            <text x="157" y="133" fill="#f59e0b" font-size="11" font-family="monospace">Q</text>
+            <text x="190" y="138" fill="#f59e0b" font-size="11" font-family="monospace">S</text>
+
+            <!-- PR bracket -->
+            <line x1="100" y1="145" x2="155" y2="145" stroke="#64748b" stroke-width="1"/>
+            <line x1="100" y1="142" x2="100" y2="148" stroke="#64748b" stroke-width="1"/>
+            <line x1="155" y1="142" x2="155" y2="148" stroke="#64748b" stroke-width="1"/>
+            <text x="120" y="158" fill="#64748b" font-size="9" font-family="monospace">PR 0.12-0.2s</text>
+
+            <!-- QRS bracket -->
+            <line x1="155" y1="175" x2="200" y2="175" stroke="#00d4ff" stroke-width="1"/>
+            <line x1="155" y1="172" x2="155" y2="178" stroke="#00d4ff" stroke-width="1"/>
+            <line x1="200" y1="172" x2="200" y2="178" stroke="#00d4ff" stroke-width="1"/>
+            <text x="162" y="191" fill="#00d4ff" font-size="9" font-family="monospace">QRS &lt;0.12s</text>
+
+            <!-- 1mm/1mV marker -->
+            <text x="25" y="55" fill="#64748b" font-size="8" font-family="monospace">10mm=1mV</text>
+          </svg>
+        </div>
+        <div class="ecg-label">קומפלקס PQRST טיפוסי עם סימוני אינטרוואלים</div>
+
+        <div class="card">
+          <h3>📐 ערכי ייחוס (Standard Settings)</h3>
+          <table>
+            <thead><tr><th>פרמטר</th><th>ערך תקין</th><th>משמעות</th></tr></thead>
+            <tbody>
+              <tr><td>מהירות פליטה</td><td><span class="tag-normal">25mm/sec</span></td><td>משבצת קטנה = 0.04s</td></tr>
+              <tr><td>קיבור</td><td><span class="tag-normal">10mm/mV</span></td><td>משבצת גדולה = 0.5mV</td></tr>
+              <tr><td>מרווח PR</td><td><span class="tag-normal">0.12–0.20s</span></td><td>3–5 משבצות קטנות</td></tr>
+              <tr><td>רוחב QRS</td><td><span class="tag-normal">&lt;0.12s</span></td><td>פחות מ-3 משבצות קטנות</td></tr>
+              <tr><td>QTc ♂</td><td><span class="tag-normal">&lt;440ms</span></td><td>כלל: &lt;50% מ-RR</td></tr>
+              <tr><td>QTc ♀</td><td><span class="tag-normal">&lt;460ms</span></td><td>נשים ערך גבוה מעט</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Interactive Rate Calculator -->
+        <div class="rate-calc" style="margin-top:1.5rem;">
+          <h3 style="color:var(--accent);margin-bottom:1rem;">🔢 מחשבון קצב לב</h3>
+          <p style="font-size:0.85rem;color:var(--muted);margin-bottom:1rem;">שיטת "300" — מקצב סדיר</p>
+          <div class="rate-input-row">
+            <label>משבצות גדולות בין R-R:</label>
+            <input type="range" min="1" max="10" value="4" id="rrBoxes" oninput="calcRate()">
+            <span id="rrVal" style="font-family:'Courier Prime',monospace;color:var(--accent);min-width:20px;">4</span>
+          </div>
+          <div class="rate-output" id="rateOutput">75</div>
+          <div class="rate-interpret" id="rateInterpret"></div>
+        </div>
+
+        <div class="quiz-question" style="margin-top:2rem;">
+          <div class="q-num">שאלת בדיקה</div>
+          <div class="q-text">מרווח RR הוא 3 משבצות גדולות. מה קצב הלב?</div>
+          <div class="options">
+            <button class="option" onclick="checkOpt(this,'wrong','300÷5=60, לא 50')">
+              <div class="opt-mark">א</div>50 bpm
+            </button>
+            <button class="option" onclick="checkOpt(this,'correct','נכון! 300÷3=100 bpm. שיטת "300": חלק 300 במספר המשבצות הגדולות בין R לR.')">
+              <div class="opt-mark">ב</div>100 bpm
+            </button>
+            <button class="option" onclick="checkOpt(this,'wrong','300÷2=150')">
+              <div class="opt-mark">ג</div>150 bpm
+            </button>
+            <button class="option" onclick="checkOpt(this,'wrong','300÷1=300')">
+              <div class="opt-mark">ד</div>75 bpm
+            </button>
+          </div>
+          <div class="feedback" id="fb1"></div>
+        </div>
+
+        <div class="btn-group">
+          <button class="btn btn-outline" onclick="goTo(0)">→ קודם</button>
+          <button class="btn btn-primary" onclick="goTo(2)">המודול הבא ←</button>
+        </div>
+      </div>
+
+      <!-- ======= MODULE 2: AXIS ======= -->
+      <div class="screen" id="screen2">
+        <div class="slide-header">
+          <div class="slide-tag">מודול 3</div>
+          <div class="slide-title">הציר החשמלי</div>
+          <div class="slide-subtitle">זיהוי ציר תקין, סטייה שמאלה ושמאלה</div>
+        </div>
+
+        <!-- Interactive Axis Wheel -->
+        <div class="card">
+          <h3>🎯 גלגל הציר האינטרקטיבי</h3>
+          <p style="font-size:0.85rem;color:var(--muted);margin-bottom:1rem;">לחצו על Lead I ו-aVF כדי לסווג את הציר:</p>
+          <div class="axis-container">
+            <div style="display:flex;gap:2rem;flex-wrap:wrap;justify-content:center;">
+              <div>
+                <div style="font-size:0.8rem;color:var(--muted);margin-bottom:0.5rem;text-align:center;">Lead I</div>
+                <div style="display:flex;gap:0.5rem;">
+                  <button class="av-btn" onclick="setAxis('I','+',this)" id="axI_pos">＋ חיובי</button>
+                  <button class="av-btn" onclick="setAxis('I','-',this)" id="axI_neg">－ שלילי</button>
+                </div>
+              </div>
+              <div>
+                <div style="font-size:0.8rem;color:var(--muted);margin-bottom:0.5rem;text-align:center;">aVF</div>
+                <div style="display:flex;gap:0.5rem;">
+                  <button class="av-btn" onclick="setAxis('F','+',this)" id="axF_pos">＋ חיובי</button>
+                  <button class="av-btn" onclick="setAxis('F','-',this)" id="axF_neg">－ שלילי</button>
+                </div>
+              </div>
+            </div>
+            <div>
+              <svg id="axisWheel" viewBox="0 0 260 260" width="220" height="220">
+                <!-- Background quadrants -->
+                <path d="M130,130 L130,10 A120,120 0 0,1 250,130 Z" fill="rgba(16,185,129,0.15)" id="q1"/>
+                <path d="M130,130 L250,130 A120,120 0 0,1 130,250 Z" fill="rgba(16,185,129,0.15)" id="q2"/>
+                <path d="M130,130 L130,250 A120,120 0 0,1 10,130 Z" fill="rgba(239,68,68,0.08)" id="q3"/>
+                <path d="M130,130 L10,130 A120,120 0 0,1 130,10 Z" fill="rgba(239,68,68,0.08)" id="q4"/>
+                <!-- Circle -->
+                <circle cx="130" cy="130" r="120" fill="none" stroke="var(--border)" stroke-width="1.5"/>
+                <!-- Axes -->
+                <line x1="10" y1="130" x2="250" y2="130" stroke="rgba(0,212,255,0.4)" stroke-width="1"/>
+                <line x1="130" y1="10" x2="130" y2="250" stroke="rgba(0,212,255,0.4)" stroke-width="1"/>
+                <!-- Degree labels -->
+                <text x="248" y="127" fill="#64748b" font-size="9" text-anchor="end" font-family="monospace">0°</text>
+                <text x="130" y="8" fill="#64748b" font-size="9" text-anchor="middle" font-family="monospace">-90°</text>
+                <text x="130" y="254" fill="#64748b" font-size="9" text-anchor="middle" font-family="monospace">+90°</text>
+                <text x="14" y="127" fill="#64748b" font-size="9" font-family="monospace">±180°</text>
+                <!-- Normal axis range arc -->
+                <path d="M130,130 L252,130 A122,122 0 0,1 191,66 Z" fill="rgba(0,255,159,0.12)" stroke="var(--accent3)" stroke-width="1.5" stroke-dasharray="4,3"/>
+                <!-- Needle -->
+                <line x1="130" y1="130" x2="190" y2="68" stroke="var(--accent2)" stroke-width="2.5" stroke-linecap="round" id="axisNeedle"/>
+                <circle cx="130" cy="130" r="5" fill="var(--accent)"/>
+                <!-- Labels -->
+                <text x="200" y="90" fill="var(--accent3)" font-size="10" font-family="monospace">Normal</text>
+                <text x="148" y="50" fill="var(--accent2)" font-size="9" font-family="monospace">LAD</text>
+                <text x="195" y="195" fill="#64748b" font-size="9" font-family="monospace">RAD</text>
+              </svg>
+            </div>
+            <div class="axis-readout" id="axisResult">בחרו Lead I + aVF</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>📊 טבלת פענוח ציר מהיר</h3>
+          <table>
+            <thead><tr><th>Lead I</th><th>aVF</th><th>סיווג</th><th>טווח</th></tr></thead>
+            <tbody>
+              <tr><td class="tag-normal">＋</td><td class="tag-normal">＋</td><td><span class="badge badge-green">ציר תקין</span></td><td>0° עד +90°</td></tr>
+              <tr><td class="tag-normal">＋</td><td class="tag-danger">－</td><td><span class="badge badge-cyan">LAD סטייה שמאלית</span></td><td>0° עד −90°</td></tr>
+              <tr><td class="tag-danger">－</td><td class="tag-normal">＋</td><td><span class="badge badge-red">RAD סטייה ימינית</span></td><td>+90° עד +180°</td></tr>
+              <tr><td class="tag-danger">－</td><td class="tag-danger">－</td><td><span class="badge" style="background:rgba(139,92,246,0.1);color:#a78bfa;border:1px solid rgba(139,92,246,0.3);">NW — Extreme</span></td><td>−90° עד ±180°</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout warning">
+          <strong>שיטת הליד האיזואלקטרי:</strong> מצאו את הליד הכי "שטוח" — הציר מאונך אליו (±90°), בדקו את הלידים הסמוכים לקבוע כיוון.
+        </div>
+
+        <div class="quiz-question">
+          <div class="q-num">שאלת בדיקה</div>
+          <div class="q-text">Lead I שלילי, aVF חיובי — מה הציר?</div>
+          <div class="options">
+            <button class="option" onclick="checkOpt(this,'wrong','ציר תקין דורש Lead I חיובי + aVF חיובי')">
+              <div class="opt-mark">א</div>ציר תקין
+            </button>
+            <button class="option" onclick="checkOpt(this,'wrong','LAD = Lead I חיובי, aVF שלילי')">
+              <div class="opt-mark">ב</div>סטייה שמאלית (LAD)
+            </button>
+            <button class="option" onclick="checkOpt(this,'correct','נכון! Lead I שלילי ו-aVF חיובי = RAD. הציר בין +90° ל-+180°. חשבו על: RVH, LPFB, WPW ימני, ריאה היפראינפלטורית.')">
+              <div class="opt-mark">ג</div>סטייה ימנית (RAD)
+            </button>
+            <button class="option" onclick="checkOpt(this,'wrong','Extreme axis = שניהם שליליים')">
+              <div class="opt-mark">ד</div>ציר קיצוני (NW)
+            </button>
+          </div>
+          <div class="feedback" id="fb2"></div>
+        </div>
+
+        <div class="btn-group">
+          <button class="btn btn-outline" onclick="goTo(1)">→ קודם</button>
+          <button class="btn btn-primary" onclick="goTo(3)">המודול הבא ←</button>
+        </div>
+      </div>
+
+      <!-- ======= MODULE 3: AV BLOCKS ======= -->
+      <div class="screen" id="screen3">
+        <div class="slide-header">
+          <div class="slide-tag">מודול 4</div>
+          <div class="slide-title">חסמי AV</div>
+          <div class="slide-subtitle">מחסם ראשוני, שניוני ושלם</div>
+        </div>
+
+        <div class="card">
+          <h3>📊 סיווג חסמי AV</h3>
+          <table>
+            <thead><tr><th>דרגה</th><th>שם</th><th>ממצא מרכזי</th><th>טיפול</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><span class="tag-normal">1°</span></td>
+                <td>1st Degree</td>
+                <td>PR &gt;200ms, כל P מוליד QRS</td>
+                <td>ניטור בלבד</td>
+              </tr>
+              <tr>
+                <td><span class="tag-warning">2° Mobitz I</span></td>
+                <td>Wenckebach</td>
+                <td>PR מתארך בהדרגה → P ללא QRS</td>
+                <td>בד"כ ללא טיפול</td>
+              </tr>
+              <tr>
+                <td><span class="tag-warning">2° Mobitz II</span></td>
+                <td>Hay</td>
+                <td>PR קבוע → P ללא QRS פתאום</td>
+                <td>Pacemaker לרוב</td>
+              </tr>
+              <tr>
+                <td><span class="tag-danger">3°</span></td>
+                <td>CHB — Complete</td>
+                <td>ניתוק מוחלט P-QRS, קצב escape</td>
+                <td>Pacemaker דחוף</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Interactive AV Block Identifier -->
+        <div class="avblock-tool">
+          <h3 style="color:var(--accent);margin-bottom:1rem;">🔍 זהה את חסם ה-AV</h3>
+          <p style="font-size:0.85rem;color:var(--muted);margin-bottom:1rem;">בחרו את התיאור המתאים לכל תרשים:</p>
+
+          <div id="avCase">
+            <div class="avblock-strip">
+              <svg class="strip-svg" viewBox="0 0 560 80" xmlns="http://www.w3.org/2000/svg">
+                <rect width="560" height="80" fill="#0a1520"/>
+                <!-- Grid -->
+                <defs>
+                  <pattern id="sg2" width="10" height="10" patternUnits="userSpaceOnUse">
+                    <path d="M10 0L0 0 0 10" fill="none" stroke="rgba(0,212,255,0.08)" stroke-width="0.5"/>
+                  </pattern>
+                </defs>
+                <rect width="560" height="80" fill="url(#sg2)"/>
+                <!-- Case 1: Wenckebach - PR progressively prolongs -->
+                <!-- Beat 1: short PR -->
+                <path d="M 30,40 Q 40,32 50,40" stroke="#00ff9f" stroke-width="2" fill="none"/>
+                <line x1="50" y1="40" x2="65" y2="40" stroke="#00ff9f" stroke-width="2"/>
+                <line x1="65" y1="40" x2="70" y2="45" stroke="#00ff9f" stroke-width="2"/>
+                <line x1="70" y1="45" x2="76" y2="5" stroke="#00ff9f" stroke-width="2"/>
+                <line x1="76" y1="5" x2="83" y2="50" stroke="#00ff9f" stroke-width="2"/>
+                <line x1="83" y1="50" x2="90" y2="40" stroke="#00ff9f" stroke-width="2"/>
+                <line x1="90" y1="40" x2="115" y2="40" stroke="#00ff9f" stroke-width="2"/>
+                <path d="M 115,40 Q 127,27 140,40" stroke="#00ff9f" stroke-width="2" fill="none"/>
+                <!-- Beat 2: longer PR -->
+                <path d="M 115,40 Q 127,27 140,40" stroke="#00ff9f" stroke-width="2" fill="none"/>
+                <line x1="140" y1="40" x2="162" y2="40" stroke="#00ff9f" stroke-width="2"/>
+                <line x1="162" y1="40" x2="167" y2="45" stroke="#00ff9f" stroke-width="2"/>
+                <line x1="167" y1="45" x2="173" y2="5" stroke="#00ff9f" stroke-width="2"/>
+                <line x1="173" y1="5" x2="180" y2="50" stroke="#00ff9f" stroke-width="2"/>
+                <line x1="180" y1="50" x2="187" y2="40" stroke="#00ff9f" stroke-width="2"/>
+                <line x1="187" y1="40" x2="215" y2="40" stroke="#00ff9f" stroke-width="2"/>
+                <!-- Beat 3: even longer PR -->
+                <path d="M 215,40 Q 227,27 240,40" stroke="#00ff9f" stroke-width="2" fill="none"/>
+                <line x1="240" y1="40" x2="272" y2="40" stroke="#00ff9f" stroke-width="2"/>
+                <line x1="272" y1="40" x2="277" y2="45" stroke="#00ff9f" stroke-width="2"/>
+                <line x1="277" y1="45" x2="283" y2="5" stroke="#00ff9f" stroke-width="2"/>
+                <line x1="283" y1="5" x2="290" y2="50" stroke="#00ff9f" stroke-width="2"/>
+                <line x1="290" y1="50" x2="297" y2="40" stroke="#00ff9f" stroke-width="2"/>
+                <line x1="297" y1="40" x2="325" y2="40" stroke="#00ff9f" stroke-width="2"/>
+                <!-- Beat 4: P with NO QRS (dropped) -->
+                <path d="M 325,40 Q 337,27 350,40" stroke="#00ff9f" stroke-width="2" fill="none"/>
+                <line x1="350" y1="40" x2="400" y2="40" stroke="#00ff9f" stroke-width="2"/>
+                <!-- ✕ mark over dropped QRS -->
+                <text x="370" y="35" fill="#ef4444" font-size="14" text-anchor="middle">✕</text>
+                <!-- Beat 5: pattern restarts, short PR again -->
+                <path d="M 400,40 Q 412,32 424,40" stroke="#00ff9f" stroke-width="2" fill="none"/>
+                <line x1="424" y1="40" x2="438" y2="40" stroke="#00ff9f" stroke-width="2"/>
+                <line x1="438" y1="40" x2="443" y2="45" stroke="#00ff9f" stroke-width="2"/>
+                <line x1="443" y1="45" x2="449" y2="5" stroke="#00ff9f" stroke-width="2"/>
+                <line x1="449" y1="5" x2="456" y2="50" stroke="#00ff9f" stroke-width="2"/>
+                <line x1="456" y1="50" x2="463" y2="40" stroke="#00ff9f" stroke-width="2"/>
+                <line x1="463" y1="40" x2="530" y2="40" stroke="#00ff9f" stroke-width="2"/>
+              </svg>
+            </div>
+            <div class="avblock-options">
+              <button class="av-btn" onclick="checkAV('1st','כמעט נכון — ב-1st degree ALL P waves מוליכים QRS. כאן יש P ללא QRS!')">חסם 1° — PR מוארך</button>
+              <button class="av-btn" data-correct="true" onclick="checkAV('wenck','מצוין! Wenckebach (Mobitz I): הארכה הדרגתית של PR → P ללא QRS → התאפסות. אופייני לנזק ב-AV node (לרוב שפיר).')">Mobitz I — Wenckebach ✓</button>
+              <button class="av-btn" onclick="checkAV('mobitz2','לא — Mobitz II יש PR קבוע עם נפילות פתאומיות ללא הארכה הדרגתית')">Mobitz II — PR קבוע</button>
+              <button class="av-btn" onclick="checkAV('chb','לא — ב-CHB יש ניתוק מוחלט, קצב העלייה וחדר עצמאיים לחלוטין')">חסם שלם CHB</button>
+            </div>
+            <div id="avResultBox"></div>
+          </div>
+        </div>
+
+        <div class="callout success" style="margin-top:1.5rem;">
+          <strong>👨‍⚕️ Case Clinical:</strong> חולה בן 83, אסימפטומטי. PR מתארך בהדרגה, אח"כ P ללא QRS, חוזר למחזור. → Mobitz I / Wenckebach. לרוב אינו דורש pacemaker, אך יש לנטר.
+        </div>
+
+        <div class="callout warning" style="margin-top:1rem;">
+          <strong>⚠️ זכרו:</strong> CHB עם קצב חדר &lt;30 bpm — מצב חירום! נדרש pacemaker זמני עד קבוע.
+        </div>
+
+        <div class="quiz-question" style="margin-top:2rem;">
+          <div class="q-num">שאלת בדיקה</div>
+          <div class="q-text">חולה בן 50 יום לאחר STEMI תחתון: PR קבוע 180ms, כל P שני אינו מוליך QRS, QRS רחב 0.14s — מהו האבחנה?</div>
+          <div class="options">
+            <button class="option" onclick="checkOpt(this,'wrong','1st degree = רק PR מוארך, הכל מוליך')">
+              <div class="opt-mark">א</div>חסם AV ראשוני (1st degree)
+            </button>
+            <button class="option" onclick="checkOpt(this,'wrong','Wenckebach = PR מתארך בהדרגה, לא קבוע')">
+              <div class="opt-mark">ב</div>Mobitz I (Wenckebach)
+            </button>
+            <button class="option" onclick="checkOpt(this,'correct','נכון! Mobitz II: PR קבוע (לא מתארך) + נפילות P פתאומיות + QRS רחב = נגע תת-his. לאחר STEMI תחתון — אינדיקציה ל-pacemaker!')">
+              <div class="opt-mark">ג</div>Mobitz II
+            </button>
+            <button class="option" onclick="checkOpt(this,'wrong','CHB = ניתוק מוחלט, חדר ועלייה פועלים בעצמאות')">
+              <div class="opt-mark">ד</div>חסם שלם (3rd degree)
+            </button>
+          </div>
+          <div class="feedback" id="fb3"></div>
+        </div>
+
+        <div class="btn-group">
+          <button class="btn btn-outline" onclick="goTo(2)">→ קודם</button>
+          <button class="btn btn-primary" onclick="goTo(4)">בחינת ידע ←</button>
+        </div>
+      </div>
+
+      <!-- ======= MODULE 4: FINAL QUIZ ======= -->
+      <div class="screen" id="screen4">
+        <div class="slide-header">
+          <div class="slide-tag">מודול 5</div>
+          <div class="slide-title">בחינת ידע מסכמת</div>
+          <div class="slide-subtitle">10 שאלות – מדדו את הביצועים שלכם</div>
+        </div>
+
+        <div id="quizArea">
+          <!-- Q1 -->
+          <div class="quiz-question">
+            <div class="q-num">שאלה 1 מתוך 8</div>
+            <div class="q-text">מהו האינטרוואל הנורמלי של QRS?</div>
+            <div class="options">
+              <button class="option" onclick="finalQ(this,0,'wrong')"><div class="opt-mark">א</div>0.06–0.10s</button>
+              <button class="option" onclick="finalQ(this,0,'correct')"><div class="opt-mark">ב</div>&lt;0.12s</button>
+              <button class="option" onclick="finalQ(this,0,'wrong')"><div class="opt-mark">ג</div>0.12–0.20s</button>
+              <button class="option" onclick="finalQ(this,0,'wrong')"><div class="opt-mark">ד</div>&gt;0.20s</button>
+            </div>
+          </div>
+          <!-- Q2 -->
+          <div class="quiz-question">
+            <div class="q-num">שאלה 2 מתוך 8</div>
+            <div class="q-text">Lead I חיובי, aVF שלילי — מה הציר?</div>
+            <div class="options">
+              <button class="option" onclick="finalQ(this,1,'wrong')"><div class="opt-mark">א</div>ציר תקין</button>
+              <button class="option" onclick="finalQ(this,1,'correct')"><div class="opt-mark">ב</div>סטייה שמאלית LAD</button>
+              <button class="option" onclick="finalQ(this,1,'wrong')"><div class="opt-mark">ג</div>סטייה ימנית RAD</button>
+              <button class="option" onclick="finalQ(this,1,'wrong')"><div class="opt-mark">ד</div>ציר קיצוני</button>
+            </div>
+          </div>
+          <!-- Q3 -->
+          <div class="quiz-question">
+            <div class="q-num">שאלה 3 מתוך 8</div>
+            <div class="q-text">מרווח RR = 5 משבצות גדולות. מה הדופק?</div>
+            <div class="options">
+              <button class="option" onclick="finalQ(this,2,'wrong')"><div class="opt-mark">א</div>100 bpm</button>
+              <button class="option" onclick="finalQ(this,2,'correct')"><div class="opt-mark">ב</div>60 bpm</button>
+              <button class="option" onclick="finalQ(this,2,'wrong')"><div class="opt-mark">ג</div>50 bpm</button>
+              <button class="option" onclick="finalQ(this,2,'wrong')"><div class="opt-mark">ד</div>75 bpm</button>
+            </div>
+          </div>
+          <!-- Q4 -->
+          <div class="quiz-question">
+            <div class="q-num">שאלה 4 מתוך 8</div>
+            <div class="q-text">אילו אלקטרודות יוצרות את Lead II?</div>
+            <div class="options">
+              <button class="option" onclick="finalQ(this,3,'wrong')"><div class="opt-mark">א</div>LA − RA</button>
+              <button class="option" onclick="finalQ(this,3,'correct')"><div class="opt-mark">ב</div>LL − RA</button>
+              <button class="option" onclick="finalQ(this,3,'wrong')"><div class="opt-mark">ג</div>LL − LA</button>
+              <button class="option" onclick="finalQ(this,3,'wrong')"><div class="opt-mark">ד</div>RL − LA</button>
+            </div>
+          </div>
+          <!-- Q5 -->
+          <div class="quiz-question">
+            <div class="q-num">שאלה 5 מתוך 8</div>
+            <div class="q-text">מה מאפיין את Wenckebach (Mobitz I) לעומת Mobitz II?</div>
+            <div class="options">
+              <button class="option" onclick="finalQ(this,4,'correct')"><div class="opt-mark">א</div>הארכה הדרגתית של PR לפני P שאינו מוליך</button>
+              <button class="option" onclick="finalQ(this,4,'wrong')"><div class="opt-mark">ב</div>PR קבוע עם נפילות פתאומיות</button>
+              <button class="option" onclick="finalQ(this,4,'wrong')"><div class="opt-mark">ג</div>ניתוק מוחלט בין P ל-QRS</button>
+              <button class="option" onclick="finalQ(this,4,'wrong')"><div class="opt-mark">ד</div>QRS רחב תמיד</button>
+            </div>
+          </div>
+          <!-- Q6 -->
+          <div class="quiz-question">
+            <div class="q-num">שאלה 6 מתוך 8</div>
+            <div class="q-text">קצב חדר 30 bpm, קצב עלייה 90 bpm, ניתוק מוחלט — מה הדיאגנוזה?</div>
+            <div class="options">
+              <button class="option" onclick="finalQ(this,5,'wrong')"><div class="opt-mark">א</div>Mobitz II עם 3:1 block</button>
+              <button class="option" onclick="finalQ(this,5,'wrong')"><div class="opt-mark">ב</div>Wenckebach</button>
+              <button class="option" onclick="finalQ(this,5,'correct')"><div class="opt-mark">ג</div>Complete Heart Block (3rd degree)</button>
+              <button class="option" onclick="finalQ(this,5,'wrong')"><div class="opt-mark">ד</div>Sinus bradycardia</button>
+            </div>
+          </div>
+          <!-- Q7 -->
+          <div class="quiz-question">
+            <div class="q-num">שאלה 7 מתוך 8</div>
+            <div class="q-text">כמה אלקטרודות יש באק"ג 12-ליד סטנדרטי?</div>
+            <div class="options">
+              <button class="option" onclick="finalQ(this,6,'wrong')"><div class="opt-mark">א</div>12</button>
+              <button class="option" onclick="finalQ(this,6,'correct')"><div class="opt-mark">ב</div>10</button>
+              <button class="option" onclick="finalQ(this,6,'wrong')"><div class="opt-mark">ג</div>6</button>
+              <button class="option" onclick="finalQ(this,6,'wrong')"><div class="opt-mark">ד</div>8</button>
+            </div>
+          </div>
+          <!-- Q8 -->
+          <div class="quiz-question">
+            <div class="q-num">שאלה 8 מתוך 8</div>
+            <div class="q-text">מהו QTc מוארך לפי הגדרה אצל גבר?</div>
+            <div class="options">
+              <button class="option" onclick="finalQ(this,7,'wrong')"><div class="opt-mark">א</div>&gt;380ms</button>
+              <button class="option" onclick="finalQ(this,7,'correct')"><div class="opt-mark">ב</div>&gt;440ms</button>
+              <button class="option" onclick="finalQ(this,7,'wrong')"><div class="opt-mark">ג</div>&gt;460ms</button>
+              <button class="option" onclick="finalQ(this,7,'wrong')"><div class="opt-mark">ד</div>&gt;500ms</button>
+            </div>
+          </div>
+
+          <div class="btn-group">
+            <button class="btn btn-primary" onclick="showScore()">הצג תוצאות ←</button>
+          </div>
+        </div>
+
+        <!-- Score Screen -->
+        <div id="scoreScreen" style="display:none;">
+          <div class="score-big" id="scoreBig">0/8</div>
+          <div class="score-label" id="scoreLabel"></div>
+
+          <div class="score-breakdown" style="margin-top:2rem;">
+            <div class="score-bar-row">
+              <div class="score-bar-label">חיבורים ונייר אק"ג</div>
+              <div class="score-bar-track"><div class="score-bar-fill" id="sb1" style="width:0%"></div></div>
+              <div class="score-pct" id="sp1">-</div>
+            </div>
+            <div class="score-bar-row">
+              <div class="score-bar-label">ציר חשמלי</div>
+              <div class="score-bar-track"><div class="score-bar-fill" id="sb2" style="width:0%"></div></div>
+              <div class="score-pct" id="sp2">-</div>
+            </div>
+            <div class="score-bar-row">
+              <div class="score-bar-label">חסמי AV ואינטרוואלים</div>
+              <div class="score-bar-track"><div class="score-bar-fill" id="sb3" style="width:0%"></div></div>
+              <div class="score-pct" id="sp3">-</div>
+            </div>
+          </div>
+
+          <div class="export-note" style="margin-top:2rem;">
+            <strong>📤 הנחיות ייצוא ל-Articulate Storyline</strong>
+            לייצוא לומדה זו ל-Storyline 360:
+            1. שמרו קובץ זה כ-HTML → ב-Storyline: Insert → Web Object → בחרו את הקובץ.
+            2. לחלופין, העתיקו כל "מסך" כ-Slide נפרד ב-Storyline, והשתמשו ב-JavaScript triggers לאותה פונקציונליות.
+            3. הגרפיקה (SVG) מוטמעת ועובדת ב-SCORM/xAPI ללא חיבור לאינטרנט.
+          </div>
+
+          <div class="btn-group">
+            <button class="btn btn-outline" onclick="resetQuiz()">↺ נסה שוב</button>
+            <button class="btn btn-primary" onclick="goTo(0)">⟵ חזרה להתחלה</button>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /layout -->
+</div><!-- /app -->
+
+<script>
+  // ============ STATE ============
+  let currentModule = 0;
+  const totalModules = 5;
+  let finalAnswers = new Array(8).fill(null);
+  let axisState = { I: null, F: null };
+
+  // ============ NAVIGATION ============
+  function goTo(n) {
+    document.getElementById('screen'+currentModule).classList.remove('active');
+    document.getElementById('nav'+currentModule).classList.remove('active');
+    currentModule = n;
+    document.getElementById('screen'+n).classList.add('active');
+    document.getElementById('nav'+n).classList.add('active');
+    document.getElementById('topProgress').style.width = ((n/(totalModules-1))*100)+'%';
+    document.getElementById('moduleLabel').textContent = 'מודול '+(n+1)+' מתוך '+totalModules;
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+
+  // ============ INLINE QUIZ ============
+  function checkOpt(btn, result, msg) {
+    const container = btn.closest('.quiz-question');
+    const opts = container.querySelectorAll('.option');
+    opts.forEach(o => { o.disabled = true; o.style.cursor='default'; });
+    btn.classList.add(result);
+    btn.querySelector('.opt-mark').textContent = result === 'correct' ? '✓' : '✗';
+    const fb = container.querySelector('.feedback');
+    if (fb) {
+      fb.className = 'feedback show ' + (result === 'correct' ? 'correct' : 'wrong');
+      fb.textContent = msg;
+    }
+    if (result === 'correct') {
+      const nav = document.getElementById('nav'+currentModule);
+      if (nav) nav.classList.add('completed');
+    }
+  }
+
+  // ============ RATE CALCULATOR ============
+  function calcRate() {
+    const boxes = parseInt(document.getElementById('rrBoxes').value);
+    document.getElementById('rrVal').textContent = boxes;
+    const rate = Math.round(300 / boxes);
+    document.getElementById('rateOutput').textContent = rate;
+    let label='', color='var(--success)';
+    if (rate < 60) { label='ברדיקרדיה'; color='var(--warning)'; }
+    else if (rate <= 100) { label='קצב תקין'; }
+    else if (rate <= 150) { label='טכיקרדיה קלה'; color='var(--warning)'; }
+    else { label='טכיקרדיה חמורה'; color='var(--error)'; }
+    const el = document.getElementById('rateInterpret');
+    el.textContent = label + ' (' + rate + ' bpm)';
+    el.style.color = color;
+  }
+  calcRate();
+
+  // ============ AXIS WHEEL ============
+  function setAxis(lead, val, btn) {
+    axisState[lead] = val;
+    // Reset buttons in group
+    if (lead === 'I') {
+      document.getElementById('axI_pos').classList.remove('selected-correct','selected-wrong');
+      document.getElementById('axI_neg').classList.remove('selected-correct','selected-wrong');
+    } else {
+      document.getElementById('axF_pos').classList.remove('selected-correct','selected-wrong');
+      document.getElementById('axF_neg').classList.remove('selected-correct','selected-wrong');
+    }
+    btn.classList.add(val === '+' ? 'selected-correct' : 'selected-wrong');
+    updateAxis();
+  }
+
+  function updateAxis() {
+    const I = axisState.I, F = axisState.F;
+    const needle = document.getElementById('axisNeedle');
+    const result = document.getElementById('axisResult');
+    if (!I || !F) { result.textContent = 'בחרו Lead I + aVF'; return; }
+    const cx = 130, cy = 130, r = 95;
+    let deg, label, color;
+    if (I==='+' && F==='+') { deg=45; label='✅ ציר תקין (0°–+90°)'; color='var(--accent3)'; }
+    else if (I==='+' && F==='-') { deg=-45; label='↙ LAD — סטייה שמאלית'; color='var(--accent)'; }
+    else if (I==='-' && F==='+') { deg=135; label='↗ RAD — סטייה ימנית'; color='var(--accent2)'; }
+    else { deg=-135; label='⚠ ציר קיצוני (NW)'; color='var(--warning)'; }
+    const rad = (deg - 90) * Math.PI / 180;
+    const x2 = cx + r * Math.cos(rad);
+    const y2 = cy + r * Math.sin(rad);
+    needle.setAttribute('x2', x2);
+    needle.setAttribute('y2', y2);
+    result.textContent = label;
+    result.style.color = color;
+  }
+
+  // ============ AV BLOCK ============
+  function checkAV(ans, msg) {
+    const btns = document.querySelectorAll('.av-btn');
+    btns.forEach(b => { b.disabled=true; b.style.cursor='default'; });
+    const correct = ans === 'wenck';
+    const box = document.getElementById('avResultBox');
+    box.style.display = 'block';
+    box.style.background = correct ? 'rgba(16,185,129,0.1)' : 'rgba(239,68,68,0.1)';
+    box.style.border = '1px solid ' + (correct ? 'var(--success)' : 'var(--error)');
+    box.style.color = correct ? 'var(--success)' : 'var(--error)';
+    box.textContent = (correct ? '✅ ' : '❌ ') + msg;
+  }
+
+  // ============ FINAL QUIZ ============
+  function finalQ(btn, qIdx, result) {
+    const container = btn.closest('.quiz-question');
+    const opts = container.querySelectorAll('.option');
+    opts.forEach(o => { o.disabled=true; o.style.cursor='default'; });
+    btn.classList.add(result);
+    btn.querySelector('.opt-mark').textContent = result === 'correct' ? '✓' : '✗';
+    finalAnswers[qIdx] = result === 'correct' ? 1 : 0;
+  }
+
+  function showScore() {
+    const correct = finalAnswers.filter(x=>x===1).length;
+    const total = 8;
+    document.getElementById('quizArea').style.display = 'none';
+    document.getElementById('scoreScreen').style.display = 'block';
+    document.getElementById('scoreBig').textContent = correct + '/' + total;
+    const pct = Math.round(correct/total*100);
+    let label = pct>=80 ? '🏆 מצוין! תוצאה מרשימה לסטודנט שנה ב׳' : pct>=60 ? '👍 סביר — מומלץ לחזור על המודולים' : '📖 יש מה לחזק — עיברו שוב על החומר';
+    document.getElementById('scoreLabel').textContent = label;
+
+    // Fake per-topic scores based on questions answered
+    const t1q = [finalAnswers[0]??0, finalAnswers[2]??0, finalAnswers[3]??0, finalAnswers[6]??0, finalAnswers[7]??0];
+    const t2q = [finalAnswers[1]??0];
+    const t3q = [finalAnswers[4]??0, finalAnswers[5]??0];
+    const s1 = Math.round(t1q.filter(x=>x).length/t1q.length*100);
+    const s2 = Math.round(t2q.filter(x=>x).length/t2q.length*100);
+    const s3 = Math.round(t3q.filter(x=>x).length/t3q.length*100);
+    setTimeout(()=>{
+      document.getElementById('sb1').style.width = s1+'%';
+      document.getElementById('sb2').style.width = s2+'%';
+      document.getElementById('sb3').style.width = s3+'%';
+      document.getElementById('sp1').textContent = s1+'%';
+      document.getElementById('sp2').textContent = s2+'%';
+      document.getElementById('sp3').textContent = s3+'%';
+    }, 200);
+  }
+
+  function resetQuiz() {
+    finalAnswers = new Array(8).fill(null);
+    document.getElementById('quizArea').style.display = 'block';
+    document.getElementById('scoreScreen').style.display = 'none';
+    // Re-enable all options
+    document.querySelectorAll('#screen4 .option').forEach(o => {
+      o.disabled = false; o.style.cursor = 'pointer';
+      o.classList.remove('correct','wrong');
+      o.querySelector('.opt-mark').textContent = o.querySelector('.opt-mark').textContent.replace('✓','').replace('✗','') || '';
+    });
+    // Reset opt-mark letters
+    const letters = ['א','ב','ג','ד'];
+    document.querySelectorAll('#screen4 .options').forEach(opts => {
+      opts.querySelectorAll('.opt-mark').forEach((m,i)=>{ m.textContent = letters[i]; });
+    });
+  }
+</script>
+</body>
+</html>
